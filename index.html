@@ -11,6 +11,14 @@
 .brand{gap:10px;flex-shrink:0;letter-spacing:-.055em}.brand-name{font-size:19px;line-height:.91;font-weight:750;letter-spacing:-.055em}.brand-period{color:var(--accent)}.team-strip{scroll-margin-top:82px}.team-layout{display:grid;grid-template-columns:150px 1fr;align-items:center;gap:20px;padding:20px 0;border-bottom:1px solid var(--line)}.team-heading h2{font-size:19px;line-height:1.1;letter-spacing:-.045em;font-weight:550;margin:0 0 6px}.team-heading .micro{color:var(--muted);font-size:9px}.team-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}.team-member{display:flex;align-items:center;gap:10px;padding:4px 8px 4px 4px;min-width:0;border:1px solid transparent;transition:border-color .2s,background .2s}.team-member:hover{background:#eeeee7;border-color:var(--line)}.team-member img{width:54px;height:54px;object-fit:cover;border:1px solid #c7c9bf;display:block;filter:saturate(.83);flex:none}.team-member:first-child img{object-position:50% 38%}.team-member strong{font-size:13px;font-weight:600;letter-spacing:-.018em;white-space:normal;display:block}.team-member small{font:10px/1.4 var(--mono);color:var(--muted);margin-top:5px;display:block}.team-member:hover small{color:var(--accent)}.hero{padding-top:28px}.hero-grid{min-height:550px}.visual-description{display:flex;gap:3px;flex-direction:column;color:var(--ink)}.visual-description small{font:9px var(--mono);color:var(--muted)}.visual-footer{min-height:47px}.visual canvas{aspect-ratio:1000 / 815}.phase-button.active{background:var(--ink)}.section[id]{scroll-margin-top:70px}
 @media(max-width:1000px){.team-layout{grid-template-columns:1fr;gap:12px;padding:17px 0}.team-heading{display:flex;gap:15px;align-items:center}.team-heading h2{margin:0}.team-grid{gap:8px}.hero{padding-top:22px}}@media(max-width:680px){.brand-name{font-size:15px}.brand-icon{width:26px;height:26px}.brand{gap:7px}nav{gap:12px}nav .navlink:nth-child(2),nav .navlink:nth-child(3){display:none}.team-grid{grid-template-columns:repeat(2,1fr);gap:8px}.team-member img{width:49px;height:49px}.team-member{padding:3px 0;gap:9px}.team-member strong{font-size:12px}.team-member small{font-size:9px}.team-heading .micro{font-size:8px}.hero-copy h1{font-size:clamp(49px,10vw,61px)}.hero-grid{min-height:auto}.visual-description .micro{font-size:8px}.visual-description small{font-size:8px}.pause{font-size:9px;white-space:nowrap}}
 
+
+/* Scroll-driven entrance transitions. Content stays visible without JavaScript. */
+.scroll-reveal{opacity:0;transform:translate3d(0,22px,0);transition:opacity .75s cubic-bezier(.2,.7,.25,1),transform .75s cubic-bezier(.2,.7,.25,1);transition-delay:var(--reveal-delay,0ms)}
+.scroll-reveal.is-visible{opacity:1;transform:translate3d(0,0,0)}
+.problem.scroll-reveal:nth-child(2),.process.scroll-reveal:nth-child(2),.research-row.scroll-reveal:nth-child(2){--reveal-delay:90ms}
+.problem.scroll-reveal:nth-child(3),.process.scroll-reveal:nth-child(3),.research-row.scroll-reveal:nth-child(3){--reveal-delay:180ms}
+.process.scroll-reveal:nth-child(4){--reveal-delay:270ms}
+@media(prefers-reduced-motion:reduce){.scroll-reveal{opacity:1!important;transform:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -175,5 +183,27 @@ buttons.forEach(b=>b.addEventListener('click',()=>{elapsed=Number(b.dataset.phas
 pauseButton.addEventListener('click',()=>{playing=!playing;updatePause()});
 function tick(now) {if(previous===null)previous=now;const delta=Math.min(50,now-previous);previous=now;if(playing){elapsed+=delta;const next=Math.floor(elapsed/6500)%4;if(next!==phase)setPhase(next);draw()}requestAnimationFrame(tick)}
 updatePause();setPhase(0);requestAnimationFrame(tick);
+</script>
+<script>
+(() => {
+  if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const targets = document.querySelectorAll([
+    '#approach .section-top', '#approach .intro h2', '#approach .intro p',
+    '.problem', '#system .section-top', '.process',
+    '#research .section-top', '#research h2', '#research > div > div:first-child > p',
+    '#research .note', '.research-row', '.footer'
+  ].join(', '));
+  const observer = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      entry.target.classList.add('is-visible');
+      observer.unobserve(entry.target);
+    }
+  }, { threshold: 0.12, rootMargin: '0px 0px -5% 0px' });
+  for (const target of targets) {
+    target.classList.add('scroll-reveal');
+    observer.observe(target);
+  }
+})();
 </script>
 </body></html>
